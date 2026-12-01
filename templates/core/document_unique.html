@@ -4,7 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Document unique — édité le {{ edition|date:"j F Y" }}</title>
+  {% if pdf %}
+  <link rel="stylesheet" href="{{ css_chemin }}">
+  {% else %}
   <link rel="stylesheet" href="{% static 'css/dudu.css' %}">
+  {% endif %}
   <style>
     /* Document autonome : pas de navigation, une page A4 par poste
        à l'impression. */
@@ -37,10 +41,13 @@
 </head>
 <body>
 <main>
+  {% if not pdf %}
   <p class="ecran-seul apercu">
     <a class="lien-retour" href="{% url 'postes' %}">Retour aux postes</a>
-    · document prêt à imprimer : Ctrl+P, une page par poste.
+    · Ctrl+P pour imprimer, ou
+    <a href="{% url 'document_unique_pdf' %}">télécharger le PDF</a>.
   </p>
+  {% endif %}
 
   {# ---------- Couverture : identification et mentions légales ---------- #}
   <section class="page couverture">
@@ -145,7 +152,7 @@
     <div class="galerie">
       {% for photo in poste.photos_avant.all %}
       <figure>
-        <img class="photo" src="{{ photo.fichier.url }}" alt="Photo avant — {{ poste.nom }}">
+        <img class="photo" src="{% if pdf %}file://{{ photo.fichier.path }}{% else %}{{ photo.fichier.url }}{% endif %}" alt="Photo avant — {{ poste.nom }}">
         <figcaption class="apercu">{{ photo.date|date:"j F Y" }}</figcaption>
       </figure>
       {% endfor %}

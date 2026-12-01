@@ -14,13 +14,16 @@ import json
 from functools import wraps
 from pathlib import Path
 
+import weasyprint
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Max, Q
-from django.http import FileResponse, Http404
+from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 
@@ -318,6 +321,12 @@ def document_unique(request):
     datées des revues y témoignent de la mise à jour (R4121-2),
     les actions du poste forment le programme de prévention
     (L4121-3-1)."""
+    return render(request, "core/document_unique.html", _contexte_document_unique())
+
+
+def _contexte_document_unique():
+    """Postes actifs et date d'édition : la matière du document
+    unique, partagée entre l'aperçu écran et le rendu PDF."""
     postes = (
         Poste.objects.filter(archive=False)
         .select_related(
@@ -331,11 +340,35 @@ def document_unique(request):
             "actions__responsable",
         )
     )
-    return render(
-        request,
-        "core/document_unique.html",
-        {"section": "postes", "postes": postes, "edition": timezone.localdate()},
+    return {
+        "section": "postes",
+        "postes": postes,
+        "edition": timezone.localdate(),
+    }
+
+
+@login_required
+def document_unique_pdf(request):
+    """Le même document unique, rendu en PDF par WeasyPrint : une
+    page A4 par poste, photos comprises, prêt à imprimer et à
+    archiver (R4121-4). Le template émet des chemins de fichiers —
+    WeasyPrint lit le disque, pas les URL de l'app."""
+    contexte = _contexte_document_unique()
+    contexte.update(
+        {
+            "pdf": True,
+            "css_chemin": (
+                settings.BASE_DIR / "static" / "css" / "dudu.css"
+            ).as_uri(),
+        }
     )
+    html = render_to_string("core/document_unique.html", contexte)
+    document = weasyprint.HTML(string=html).write_pdf()
+    reponse = HttpResponse(document, content_type="application/pdf")
+    reponse["Content-Disposition"] = (
+        f'inline; filename="document-unique-{timezone.localdate():%Y-%m-%d}.pdf"'
+    )
+    return reponse
 
 
 @login_required
