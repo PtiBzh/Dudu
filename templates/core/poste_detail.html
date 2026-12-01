@@ -32,6 +32,11 @@
   <p>{{ poste.description|linebreaks }}</p>
   {% endif %}
 
+  {% if poste.points_attention %}
+  <h2>Points d'attention</h2>
+  <p>{{ poste.points_attention|linebreaks }}</p>
+  {% endif %}
+
   <h2>Photos avant</h2>
   {% if photos_avant %}
   <div class="galerie">

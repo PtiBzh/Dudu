@@ -7,6 +7,7 @@
     <h1>Postes</h1>
     <a class="lien-retour" href="{% url 'carte' %}{% if request.GET.urlencode %}?{{ request.GET.urlencode }}{% endif %}">Carte</a>
     <a class="bouton" href="{% url 'poste_creer' %}">Nouveau poste</a>
+    <a class="bouton discret" href="{% url 'document_unique' %}">Document unique</a>
   </div>
 
   <form class="filtres" method="get" action="{% url 'postes' %}">
