@@ -10,9 +10,12 @@ ENV PYTHONUNBUFFERED=1 \
     DUDU_DATA=/data
 
 # cron : la sauvegarde quotidienne tourne dans le conteneur ;
-# rsync : c'est lui qui porte photos et plans vers BACKUP_DEST.
+# rsync : c'est lui qui porte photos et plans vers BACKUP_DEST ;
+# pango : WeasyPrint s'appuie dessus pour rendre le document unique
+# en PDF ; dejavu : au moins une police à y mettre.
 RUN apt-get update \
- && apt-get install -y --no-install-recommends cron rsync \
+ && apt-get install -y --no-install-recommends \
+      cron rsync libpango-1.0-0 libpangoft2-1.0-0 fonts-dejavu-core \
  && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
