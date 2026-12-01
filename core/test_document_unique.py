@@ -64,6 +64,14 @@ class DocumentUniqueTests(DocumentUniqueFixture):
         self.assertContains(reponse, "Gravité potentielle")
         self.assertContains(reponse, "Fréquence d'exposition")
 
+    def test_sommaire_cliquable(self):
+        """Page 2 : le sommaire mène à chaque poste — chaque ligne
+        pointe l'ancre de sa page, le PDF rendra les vrais numéros."""
+        reponse = self.client.get(reverse("document_unique"))
+        self.assertContains(reponse, "Sommaire")
+        self.assertContains(reponse, f'href="#poste-{self.actif.pk}"')
+        self.assertContains(reponse, f'id="poste-{self.actif.pk}"')
+
     def test_actions_et_decisions_listees(self):
         reponse = self.client.get(reverse("document_unique"))
         self.assertContains(reponse, "Actions de prévention")
