@@ -1,0 +1,164 @@
+{% load static %}<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Document unique — édité le {{ edition|date:"j F Y" }}</title>
+  <link rel="stylesheet" href="{% static 'css/dudu.css' %}">
+  <style>
+    /* Document autonome : pas de navigation, une page A4 par poste
+       à l'impression. */
+    @page { size: A4; margin: 13mm 12mm; }
+    @media print {
+      body { background: #fff; }
+      .page { break-after: page; }
+      .page:last-child { break-after: auto; }
+      .ecran-seul { display: none; }
+      a { color: inherit; text-decoration: none; }
+      .galerie .photo { max-height: 55mm; }
+    }
+    .page { padding: 0 0.5rem; }
+    .entete-page {
+      border-bottom: 2px solid var(--accent);
+      padding-bottom: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .entete-page h1 { margin: 0.15rem 0 0.25rem; }
+    .pied-page {
+      margin-top: 1.25rem;
+      padding-top: 0.35rem;
+      border-top: 1px solid var(--bord);
+      color: var(--gris);
+      font-size: 0.85rem;
+    }
+    .page h2 { margin-top: 1.1rem; font-size: 1.1rem; }
+    .page .dl-court { margin: 0; }
+  </style>
+</head>
+<body>
+<main>
+  <p class="ecran-seul apercu">
+    <a class="lien-retour" href="{% url 'postes' %}">Retour aux postes</a>
+    · document prêt à imprimer : Ctrl+P, une page par poste.
+  </p>
+
+  {# ---------- Couverture : identification et mentions légales ---------- #}
+  <section class="page couverture">
+    <header class="entete-page">
+      <p class="apercu">Édité depuis Dudu le {{ edition|date:"j F Y" }}</p>
+      <h1>Document unique<br>d'évaluation des risques professionnels</h1>
+      <p class="apercu">Établissement : CNPA — centre nautique</p>
+    </header>
+    <p>Établi conformément aux articles <strong>R4121-1 à R4121-4 du
+    Code du travail</strong> : inventaire des risques identifiés dans
+    chaque unité de travail — ici, un poste, une page.</p>
+    <ul class="liste-actions">
+      <li><strong>Mise à jour</strong> au moins chaque année, à chaque
+      aménagement important, et à chaque information supplémentaire
+      (R4121-2). Les décisions collégiales datées des revues, page
+      par page, en témoignent.</li>
+      <li><strong>Actions de prévention</strong> : chaque page porte la
+      liste des actions décidées pour son poste (L4121-3-1, liste des
+      actions de prévention et de protection).</li>
+      <li><strong>Conservation</strong> : le document et ses versions
+      antérieures sont tenus 40 ans, à disposition des travailleurs
+      (R4121-4).</li>
+    </ul>
+    <h2>Sommaire</h2>
+    <ul class="liste-actions">
+      {% for poste in postes %}
+      <li>{{ poste.nom }}{% if poste.lieu %} — {{ poste.lieu }}{% endif %}</li>
+      {% empty %}
+      <li>Aucun poste actif : l'inventaire est vide.</li>
+      {% endfor %}
+    </ul>
+    <footer class="pied-page">
+      <p>Document unique — édition du {{ edition|date:"j F Y" }} ·
+      {{ postes|length }} unité{{ postes|length|pluralize }} de travail</p>
+    </footer>
+  </section>
+
+  {# ---------- Une page par poste (unité de travail) ---------- #}
+  {% for poste in postes %}
+  <section class="page">
+    <header class="entete-page">
+      <h1>{{ poste.nom }}</h1>
+      <p class="apercu">Unité de travail{% if poste.lieu %} — {{ poste.lieu }}{% endif %}
+        · édition du {{ edition|date:"j F Y" }}</p>
+    </header>
+
+    <h2>Situation et dangers constatés</h2>
+    {% if poste.description %}
+    <p>{{ poste.description|linebreaks }}</p>
+    {% else %}
+    <p class="apercu">Situation non décrite — à compléter.</p>
+    {% endif %}
+    <dl class="fiche dl-court">
+      <dt>Gravité potentielle</dt>
+      <dd>{{ poste.gravite|default:"non cotée" }}</dd>
+      <dt>Fréquence d'exposition</dt>
+      <dd>{{ poste.frequence|default:"non cotée" }}</dd>
+      <dt>Origine du signalement</dt>
+      <dd>{{ poste.get_origine_display }}</dd>
+      <dt>Satisfaction actuelle</dt>
+      <dd>{{ poste.satisfaction|default:"à décider en revue" }}</dd>
+    </dl>
+
+    <h2>Points d'attention</h2>
+    {% if poste.points_attention %}
+    <p>{{ poste.points_attention|linebreaks }}</p>
+    {% else %}
+    <p class="apercu">Aucun point d'attention renseigné.</p>
+    {% endif %}
+
+    <h2>Décisions collégiales</h2>
+    {% if poste.changements_satisfaction.all %}
+    <ul class="liste-actions">
+      {% for changement in poste.changements_satisfaction.all %}
+      <li>
+        {{ changement.ancienne|default:"À décider" }} → {{ changement.nouvelle.libelle }},
+        décidé en revue du {{ changement.revue.date|date:"j F Y" }}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="apercu">Aucune décision collégiale consignée pour ce poste.</p>
+    {% endif %}
+
+    <h2>Actions de prévention</h2>
+    {% if poste.actions.all %}
+    <ul class="liste-actions">
+      {% for action in poste.actions.all %}
+      <li>
+        {{ action.intitule }} — {{ action.get_statut_display }}
+        (échéance {{ action.echeance|date:"j F Y" }},
+        pour {{ action.responsable.get_full_name|default:action.responsable.username }})
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="apercu">Aucune action de prévention décidée pour ce poste.</p>
+    {% endif %}
+
+    {% if poste.photos_avant.all %}
+    <h2>Photos avant</h2>
+    <div class="galerie">
+      {% for photo in poste.photos_avant.all %}
+      <figure>
+        <img class="photo" src="{{ photo.fichier.url }}" alt="Photo avant — {{ poste.nom }}">
+        <figcaption class="apercu">{{ photo.date|date:"j F Y" }}</figcaption>
+      </figure>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <footer class="pied-page">
+      <p>Document unique — {{ poste.nom }} ·
+      page {{ forloop.counter }} / {{ postes|length }} ·
+      édition du {{ edition|date:"j F Y" }}</p>
+    </footer>
+  </section>
+  {% endfor %}
+</main>
+</body>
+</html>

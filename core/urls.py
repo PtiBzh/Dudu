@@ -48,6 +48,7 @@ urlpatterns = [
         name="revue_passage",
     ),
     path("postes/", views.postes, name="postes"),
+    path("document-unique/", views.document_unique, name="document_unique"),
     path("postes/nouveau/", views.poste_creer, name="poste_creer"),
     path("postes/<int:pk>/", views.poste_detail, name="poste_detail"),
     path("postes/<int:pk>/modifier/", views.poste_modifier, name="poste_modifier"),

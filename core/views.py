@@ -311,6 +311,34 @@ def poste_detail(request, pk):
 
 
 @login_required
+def document_unique(request):
+    """Document unique d'évaluation des risques professionnels
+    (R4121-1 et suivants du Code du travail) : une page imprimable
+    par poste actif — l'unité de travail de Dudu. Les décisions
+    datées des revues y témoignent de la mise à jour (R4121-2),
+    les actions du poste forment le programme de prévention
+    (L4121-3-1)."""
+    postes = (
+        Poste.objects.filter(archive=False)
+        .select_related(
+            "lieu", "auteur", "gravite", "frequence", "satisfaction"
+        )
+        .prefetch_related(
+            "photos_avant",
+            "changements_satisfaction__revue",
+            "changements_satisfaction__ancienne",
+            "changements_satisfaction__nouvelle",
+            "actions__responsable",
+        )
+    )
+    return render(
+        request,
+        "core/document_unique.html",
+        {"section": "postes", "postes": postes, "edition": timezone.localdate()},
+    )
+
+
+@login_required
 def poste_creer(request):
     """Création libre pour toute l'équipe (règle 4)."""
     form = PosteForm(request.POST or None)
