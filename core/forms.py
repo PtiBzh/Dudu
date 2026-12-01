@@ -42,11 +42,15 @@ class PosteForm(forms.ModelForm):
             "gravite",
             "frequence",
             "origine",
+            "points_attention",
             "latitude",
             "longitude",
         ]
         widgets = {
             "description": forms.Textarea(attrs={"rows": 4}),
+            "points_attention": forms.Textarea(
+                attrs={"rows": 3, "placeholder": "Points d'attention du document unique"}
+            ),
             "latitude": forms.HiddenInput(attrs={"class": "coord-lat"}),
             "longitude": forms.HiddenInput(attrs={"class": "coord-lng"}),
         }

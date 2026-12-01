@@ -175,6 +175,9 @@ class Poste(models.Model):
         choices=Origine.choices,
         default=Origine.CONSTAT,
     )
+    # Points d'attention du document unique : ce qui mérite un
+    # regard sans être un danger coté (gestes, habitudes, vigilance).
+    points_attention = models.TextField("points d'attention", blank=True)
 
     # Statut de satisfaction : uniquement via les revues (M4).
     satisfaction = models.ForeignKey(
