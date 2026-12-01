@@ -72,9 +72,12 @@ class DocumentUniqueTests(DocumentUniqueFixture):
         self.assertContains(reponse, f'href="#poste-{self.actif.pk}"')
         self.assertContains(reponse, f'id="poste-{self.actif.pk}"')
 
-    def test_actions_et_decisions_listees(self):
+    def test_juste_les_risques_et_bonnes_pratiques(self):
+        """Le document porte les risques et les bonnes pratiques ;
+        le programme d'actions vit dans l'application, pas là."""
         reponse = self.client.get(reverse("document_unique"))
-        self.assertContains(reponse, "Actions de prévention")
+        self.assertNotContains(reponse, "Actions de prévention")
+        self.assertNotContains(reponse, "L4121-3-1")
         self.assertContains(reponse, "Décisions collégiales")
 
     def test_anonyme_redirige(self):

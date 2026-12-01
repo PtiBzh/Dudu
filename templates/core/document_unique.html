@@ -172,8 +172,6 @@
         aménagement important, et à chaque information supplémentaire
         (R4121-2) — les décisions collégiales datées des revues en
         témoignent, page par page.</li>
-        <li><strong>Actions de prévention</strong> : chaque page porte la
-        liste des actions décidées pour son poste (L4121-3-1).</li>
         <li><strong>Conservation</strong> : le document et ses versions
         antérieures sont tenus 40 ans, à disposition des travailleurs
         (R4121-4).</li>
@@ -264,21 +262,6 @@
     </ul>
     {% else %}
     <p class="apercu">Aucune décision collégiale consignée pour ce poste.</p>
-    {% endif %}
-
-    <h2>Actions de prévention</h2>
-    {% if poste.actions.all %}
-    <ul class="liste-actions">
-      {% for action in poste.actions.all %}
-      <li>
-        {{ action.intitule }} — {{ action.get_statut_display }}
-        (échéance {{ action.echeance|date:"j F Y" }},
-        pour {{ action.responsable.get_full_name|default:action.responsable.username }})
-      </li>
-      {% endfor %}
-    </ul>
-    {% else %}
-    <p class="apercu">Aucune action de prévention décidée pour ce poste.</p>
     {% endif %}
 
     {% if poste.photos_avant.all %}

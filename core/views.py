@@ -317,10 +317,10 @@ def poste_detail(request, pk):
 def document_unique(request):
     """Document unique d'évaluation des risques professionnels
     (R4121-1 et suivants du Code du travail) : une page imprimable
-    par poste actif — l'unité de travail de Dudu. Les décisions
-    datées des revues y témoignent de la mise à jour (R4121-2),
-    les actions du poste forment le programme de prévention
-    (L4121-3-1)."""
+    par poste actif — l'unité de travail de Dudu. N'y figurent que
+    les risques et les bonnes pratiques ; les décisions datées des
+    revues témoignent de la mise à jour (R4121-2), et le programme
+    d'actions vit dans l'application (L4121-3-1), pas ici."""
     return render(request, "core/document_unique.html", _contexte_document_unique())
 
 
@@ -337,7 +337,6 @@ def _contexte_document_unique():
             "changements_satisfaction__revue",
             "changements_satisfaction__ancienne",
             "changements_satisfaction__nouvelle",
-            "actions__responsable",
         )
     )
     return {
