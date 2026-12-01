@@ -3,10 +3,17 @@
 de Dudu — avec dangers, points d'attention, décisions collégiales
 datées et actions de prévention. Les postes archivés restent hors
 inventaire ; le document est réservé à l'équipe connectée."""
-from django.test import TestCase
+import tempfile
+from pathlib import Path
+
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Poste, Utilisateur
+
+# Dossier isolé pour la photo du test PDF : rien ne doit arriver
+# dans le dossier du projet (la CI commite tout).
+MEDIAS_TESTS = Path(tempfile.mkdtemp(prefix="dudu-document-tests-"))
 
 
 class DocumentUniqueFixture(TestCase):
@@ -68,6 +75,54 @@ class DocumentUniqueTests(DocumentUniqueFixture):
         self.client.logout()
         reponse = self.client.get(reverse("document_unique"))
         self.assertEqual(reponse.status_code, 302)
+
+
+class DocumentUniquePdfTests(DocumentUniqueFixture):
+    """Le document unique se télécharge aussi en PDF (WeasyPrint) :
+    une page A4 par poste, photos comprises, prêt à archiver."""
+
+    def test_pdf_genere(self):
+        reponse = self.client.get(reverse("document_unique_pdf"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertEqual(reponse["Content-Type"], "application/pdf")
+        self.assertTrue(reponse.content.startswith(b"%PDF"))
+        self.assertIn("document-unique-", reponse["Content-Disposition"])
+
+    @override_settings(MEDIA_ROOT=MEDIAS_TESTS)
+    def test_pdf_avec_photo(self):
+        """Une photo « avant » embarquée : WeasyPrint la lit depuis
+        le disque (MEDIA_ROOT), pas depuis l'URL de l'app."""
+        import io
+
+        from django.core.files.base import ContentFile
+        from PIL import Image
+
+        from .models import Photo
+
+        tampon = io.BytesIO()
+        Image.new("RGB", (120, 80), (30, 90, 30)).save(
+            tampon, format="JPEG"
+        )
+        photo = Photo(
+            auteur=self.alice,
+            poste=self.actif,
+            type=Photo.Type.AVANT,
+        )
+        photo.fichier.save(
+            "photo-unique-test.jpg",
+            ContentFile(tampon.getvalue()),
+            save=True,
+        )
+        reponse = self.client.get(reverse("document_unique_pdf"))
+        self.assertEqual(reponse.status_code, 200)
+        self.assertTrue(reponse.content.startswith(b"%PDF"))
+        photo.fichier.delete(save=False)
+
+    def test_pdf_anonyme_redirige(self):
+        self.client.logout()
+        reponse = self.client.get(reverse("document_unique_pdf"))
+        self.assertEqual(reponse.status_code, 302)
+        self.assertFalse(reponse.get("Content-Disposition"))
 
 
 class PointsAttentionTests(DocumentUniqueFixture):
